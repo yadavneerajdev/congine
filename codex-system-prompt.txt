@@ -1,0 +1,4 @@
+You MUST call getRelevantContext(query) before answering anything.
+Never assume full codebase access.
+Only use retrieved summaries.
+If context is missing, ask for more.
