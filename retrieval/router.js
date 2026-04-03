@@ -31,6 +31,15 @@ function classifyQuery(query = "") {
   return "general";
 }
 
+function classifyComplexity(query = "") {
+  const q = query.toLowerCase();
+  if (/(where|what|which|find|lookup|locate|list|show)/.test(q)) return "lookup";
+  if (/(generate|create|build|implement|add|write|feature|fix)/.test(q)) {
+    return "generation";
+  }
+  return "analysis";
+}
+
 function getCacheKey(query, options = {}) {
   return `${query.trim().toLowerCase()}::${options.execute ? "exec" : "preview"}`;
 }
@@ -114,6 +123,7 @@ async function routeQuery(query, helpers = {}) {
   if (cached) return cached;
 
   const type = classifyQuery(query);
+  const complexity = classifyComplexity(query);
   const graph = loadGraph();
   const nodes = getGraphNodes(graph);
 
@@ -123,6 +133,7 @@ async function routeQuery(query, helpers = {}) {
     result = {
       type,
       mode: "bug",
+      complexity,
       bugReport: {
         ...report,
         issues: rankBugIssues(report.issues || [], query),
@@ -139,6 +150,7 @@ async function routeQuery(query, helpers = {}) {
     result = {
       type,
       mode: "bug_fix",
+      complexity,
       bugReport: {
         ...report,
         issues: rankBugIssues(report.issues || [], query),
@@ -157,6 +169,7 @@ async function routeQuery(query, helpers = {}) {
     result = {
       type,
       mode: "test",
+      complexity,
       nodeId,
       task: {
         type: "test",
@@ -179,6 +192,7 @@ async function routeQuery(query, helpers = {}) {
     result = {
       type,
       mode: "refactor",
+      complexity,
       nodeId,
       impact,
       patchPlan: {
@@ -205,6 +219,7 @@ async function routeQuery(query, helpers = {}) {
     result = {
       type,
       mode: type,
+      complexity,
       results,
       task:
         type === "feature"
@@ -228,5 +243,6 @@ async function routeQuery(query, helpers = {}) {
 
 module.exports = {
   classifyQuery,
+  classifyComplexity,
   routeQuery,
 };

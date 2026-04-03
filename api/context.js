@@ -227,7 +227,7 @@ async function getRelevantContext(query) {
   const mode =
     routed.mode === "feature" || routed.mode === "bug_fix"
       ? "generation"
-      : queryComplexity;
+      : routed.complexity || queryComplexity;
 
   let semantic = { stage1: [], selected: [] };
   const queryEmbedding = await getEmbedding(query);
